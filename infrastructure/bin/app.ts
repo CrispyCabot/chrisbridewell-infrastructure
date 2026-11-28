@@ -18,6 +18,7 @@ const main = new MainStack(app, 'CoreInfra', {
   env,
   budgetLimitUsd: 10,
   alertEmail: 'cbridewell5@gmail.com',
+  costReportOrigins: ['https://chrisbridewell.dev', 'https://www.chrisbridewell.dev', 'http://localhost:5173'],
 });
 
 const bootstrap = new BootstrapStack(app, 'CoreInfraBootstrap', {
@@ -33,4 +34,5 @@ const bootstrap = new BootstrapStack(app, 'CoreInfraBootstrap', {
 // environment tag. This repo currently only ever deploys one environment.
 for (const stack of [main, bootstrap]) {
   Tags.of(stack).add('environment', 'prd');
+  Tags.of(stack).add('project', 'chrisbridewell-infrastructure');
 }

@@ -14,7 +14,10 @@ lib/
                          existing OIDC provider, owned by PosterWallsBootstrap)
   constructs/
     budget.ts            AWS Budgets cost alert + SNS email subscription
+    cost-report.ts       cached Cost Explorer snapshot and its admin-only API
 ```
+
+The cost report's Lambda code lives in `../services/cost-report/`.
 
 ## Stacks
 
@@ -47,6 +50,22 @@ npx cdk deploy CoreInfra --require-approval never
   checks it: apps read the `cognito:groups` claim of the access token. Members
   are added only by hand in the AWS console (Cognito, the pool, Groups, admin,
   Add user to group). No app or pipeline assigns members.
+- The cost report splits the account's costs by the `project` tag, which
+  every app stack applies to all its resources (this repo tags its own stacks
+  `chrisbridewell-infrastructure`). Deploying activates `project`,
+  `component` and `environment` as cost allocation tags and requests a
+  12-month backfill so past months split too. Activation takes up to a day to
+  show in Cost Explorer, and the backfill longer; until then costs show as
+  untagged.
+- A Lambda builds the snapshot daily at 11:00 UTC and on each deploy that
+  changes its code, and stores it in S3. Each run re-reads the last 7 days;
+  once a week it re-reads the full 12 months. Cost Explorer bills $0.01 per
+  request, which comes to roughly $1 a month. `GET /costs` serves the cached
+  snapshot and never calls Cost Explorer; `POST /costs/refresh` re-reads the
+  last week at most once an hour. Both need a Cognito access token from any
+  client of the shared pool whose user is in the `admin` group. The API URL
+  is published at the SSM parameter `/core/costs/api-url`, and only the
+  origins in `bin/app.ts` (`costReportOrigins`) may call it from a browser.
 - The OIDC provider for GitHub Actions is an account-level singleton already
   created by the `poster-walls-editor` repo's bootstrap stack; this repo's
   bootstrap stack references it rather than creating a second one.
