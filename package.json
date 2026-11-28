@@ -4,14 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "workspaces": [
-    "infrastructure"
+    "infrastructure",
+    "packages/*"
   ],
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "synth": "npm run synth --workspace infrastructure"
+    "synth": "npm run synth --workspace infrastructure",
+    "build": "npm run build --workspaces --if-present"
   },
   "devDependencies": {
     "tsx": "^4.23.1",

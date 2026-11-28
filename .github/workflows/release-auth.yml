@@ -1,0 +1,41 @@
+name: Release auth package
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/auth/**
+  workflow_dispatch:
+
+concurrency:
+  group: release-auth
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Read version
+        id: version
+        run: echo "version=$(node -p "require('./packages/auth/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: auth-v${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG already exists; bump packages/auth/package.json's version to publish a new one." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          tarball=$(npm pack --workspace @chrisbridewell/auth --silent)
+          gh release create "$TAG" "$tarball" --target "$GITHUB_SHA" --title "@chrisbridewell/auth ${{ steps.version.outputs.version }}" \
+            --notes "Install with: npm install https://github.com/${{ github.repository }}/releases/download/$TAG/$tarball"
