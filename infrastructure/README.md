@@ -57,9 +57,12 @@ npx cdk deploy CoreInfra --require-approval never
   12-month backfill so past months split too. Activation takes up to a day to
   show in Cost Explorer, and the backfill longer; until then costs show as
   untagged.
+- Amounts are unblended costs before credits and refunds, so each app shows
+  what it uses even when credits cover the bill.
 - A Lambda builds the snapshot daily at 11:00 UTC and on each deploy that
   changes its code, and stores it in S3. Each run re-reads the last 7 days;
-  once a week it re-reads the full 12 months. Cost Explorer bills $0.01 per
+  once a week, and whenever the snapshot format version changes, it re-reads
+  the full 12 months. Cost Explorer bills $0.01 per
   request, which comes to roughly $1 a month. `GET /costs` serves the cached
   snapshot and never calls Cost Explorer; `POST /costs/refresh` re-reads the
   last week at most once an hour. Both need a Cognito access token from any

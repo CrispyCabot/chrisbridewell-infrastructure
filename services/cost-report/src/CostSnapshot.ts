@@ -3,6 +3,7 @@ import type { DailyCosts } from './DailyCosts.js';
 import type { UsageLine } from './UsageLine.js';
 
 export interface CostSnapshot {
+  version: number;
   generatedAt: string;
   fullSyncedAt: string;
   currency: string;

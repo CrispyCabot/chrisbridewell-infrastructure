@@ -2,6 +2,7 @@ import {
   CostExplorerClient,
   GetCostAndUsageCommand,
   GetCostForecastCommand,
+  type Expression,
   type GetCostAndUsageCommandInput,
   type MetricValue,
   type ResultByTime,
@@ -11,6 +12,8 @@ import type { DailyCosts } from './DailyCosts.js';
 import type { UsageLine } from './UsageLine.js';
 
 const METRIC = 'UnblendedCost';
+// Costs before credits and refunds, so each app shows what it actually uses.
+const BEFORE_CREDITS: Expression = { Not: { Dimensions: { Key: 'RECORD_TYPE', Values: ['Credit', 'Refund'] } } };
 const client = new CostExplorerClient({ region: 'us-east-1' });
 
 async function fetchAll(input: GetCostAndUsageCommandInput): Promise<ResultByTime[]> {
@@ -38,17 +41,19 @@ export async function fetchDaily(tagKey: string, start: string, end: string): Pr
     TimePeriod: { Start: start, End: end },
     Granularity: 'DAILY',
     Metrics: [METRIC],
+    Filter: BEFORE_CREDITS,
     GroupBy: [
       { Type: 'TAG', Key: tagKey },
       { Type: 'DIMENSION', Key: 'SERVICE' },
     ],
   });
 
+  // A day's groups can be split across pages, so merge rather than replace.
   const daily: DailyCosts = {};
   for (const result of results) {
     const date = result.TimePeriod?.Start;
     if (date === undefined) continue;
-    const day: Record<string, Record<string, number>> = {};
+    const day = (daily[date] ??= {});
     for (const group of result.Groups ?? []) {
       const amount = amountOf(group.Metrics);
       if (amount === 0) continue;
@@ -57,7 +62,6 @@ export async function fetchDaily(tagKey: string, start: string, end: string): Pr
       day[project] ??= {};
       day[project][service] = (day[project][service] ?? 0) + amount;
     }
-    daily[date] = day;
   }
   return daily;
 }
@@ -67,6 +71,7 @@ export async function fetchTopUsage(tagKey: string, start: string, end: string, 
     TimePeriod: { Start: start, End: end },
     Granularity: 'MONTHLY',
     Metrics: [METRIC],
+    Filter: BEFORE_CREDITS,
     GroupBy: [
       { Type: 'TAG', Key: tagKey },
       { Type: 'DIMENSION', Key: 'USAGE_TYPE' },
@@ -95,6 +100,7 @@ export async function fetchForecast(start: string, end: string): Promise<CostFor
         TimePeriod: { Start: start, End: end },
         Granularity: 'MONTHLY',
         Metric: 'UNBLENDED_COST',
+        Filter: BEFORE_CREDITS,
         PredictionIntervalLevel: 80,
       }),
     );

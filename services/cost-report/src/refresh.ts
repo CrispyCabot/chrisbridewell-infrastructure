@@ -4,6 +4,7 @@ import type { DailyCosts } from './DailyCosts.js';
 import { addDays, isoDate, startOfMonth, todayUtc } from './dates.js';
 import { loadSnapshot, saveSnapshot } from './store.js';
 
+const SNAPSHOT_VERSION = 2;
 const HISTORY_MONTHS = 12;
 const RESYNC_DAYS = 7;
 const FULL_SYNC_EVERY_DAYS = 7;
@@ -25,7 +26,8 @@ export async function refreshSnapshot(allowFull: boolean): Promise<CostSnapshot>
   const historyStart = isoDate(startOfMonth(today, -HISTORY_MONTHS));
 
   const previous = await loadSnapshot();
-  const full = previous === null || previous.tagKey !== tagKey || (allowFull && needsFullSync(previous, today));
+  const stale = previous === null || previous.version !== SNAPSHOT_VERSION || previous.tagKey !== tagKey;
+  const full = stale || (allowFull && needsFullSync(previous, today));
   const windowStart = full ? historyStart : isoDate(addDays(today, -RESYNC_DAYS));
 
   const fresh = await fetchDaily(tagKey, windowStart, end);
@@ -44,6 +46,7 @@ export async function refreshSnapshot(allowFull: boolean): Promise<CostSnapshot>
 
   const now = new Date().toISOString();
   const snapshot: CostSnapshot = {
+    version: SNAPSHOT_VERSION,
     generatedAt: now,
     fullSyncedAt: !full && previous !== null ? previous.fullSyncedAt : isoDate(today),
     currency: 'USD',
