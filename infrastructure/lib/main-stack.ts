@@ -26,5 +26,6 @@ export class MainStack extends Stack {
 
     new CfnOutput(this, 'UserPoolId', { value: auth.userPoolId });
     new CfnOutput(this, 'CognitoHostedDomain', { value: auth.hostedDomain });
+    new CfnOutput(this, 'AdminGroupName', { value: auth.adminGroupName });
   }
 }
