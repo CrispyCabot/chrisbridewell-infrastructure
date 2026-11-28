@@ -6,6 +6,7 @@ import { Construct } from 'constructs';
 export class AuthConstruct extends Construct {
   readonly userPool: cognito.UserPool;
   readonly hostedDomain: string;
+  readonly adminGroupName = 'admin';
 
   get userPoolId(): string {
     return this.userPool.userPoolId;
@@ -82,6 +83,13 @@ export class AuthConstruct extends Construct {
       cognitoDomain: { domainPrefix: this.hostedDomain },
     });
 
+    // Membership is assigned by hand in the AWS console only. No app may add users to it.
+    new cognito.CfnUserPoolGroup(this, 'AdminGroup', {
+      userPoolId: this.userPoolId,
+      groupName: this.adminGroupName,
+      description: 'Admins across apps. Assign members in the AWS console only.',
+    });
+
     new ssm.StringParameter(this, 'UserPoolIdParam', {
       parameterName: '/core/auth/user-pool-id',
       stringValue: this.userPoolId,
@@ -92,6 +100,12 @@ export class AuthConstruct extends Construct {
       parameterName: '/core/auth/hosted-domain',
       stringValue: this.hostedDomain,
       description: 'Cognito hosted UI domain prefix.',
+    });
+
+    new ssm.StringParameter(this, 'AdminGroupParam', {
+      parameterName: '/core/auth/admin-group',
+      stringValue: this.adminGroupName,
+      description: 'Cognito group whose members are admins in every app. Appears in the cognito:groups token claim.',
     });
   }
 }

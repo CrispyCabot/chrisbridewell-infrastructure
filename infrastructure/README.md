@@ -42,6 +42,11 @@ npx cdk deploy CoreInfra --require-approval never
   plus a forecasted-to-exceed-100% warning. After the first deploy, AWS sends
   an SNS subscription-confirmation email to the alert address — alerts do not
   deliver until that link is clicked.
+- The shared Cognito pool has an `admin` group, published at the SSM
+  parameter `/core/auth/admin-group`. Its members are admins in every app that
+  checks it: apps read the `cognito:groups` claim of the access token. Members
+  are added only by hand in the AWS console (Cognito, the pool, Groups, admin,
+  Add user to group). No app or pipeline assigns members.
 - The OIDC provider for GitHub Actions is an account-level singleton already
   created by the `poster-walls-editor` repo's bootstrap stack; this repo's
   bootstrap stack references it rather than creating a second one.
