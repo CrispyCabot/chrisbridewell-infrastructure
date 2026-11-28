@@ -89,6 +89,8 @@ export class CostReportConstruct extends Construct {
       description: 'Admin-only cost report API. GET /costs returns the latest cached snapshot.',
     });
 
+    // Billing setup must never block a core deploy; if either call is refused, the tags
+    // can be activated and backfilled by hand in Billing, under Cost allocation tags.
     const activateTags = new cr.AwsCustomResource(this, 'ActivateCostAllocationTags', {
       onUpdate: {
         service: 'CostExplorer',
@@ -108,8 +110,6 @@ export class CostReportConstruct extends Construct {
       installLatestAwsSdk: false,
     });
 
-    // Billing setup must never block a core deploy; if either call is refused, the tags
-    // can be activated and backfilled by hand in Billing, under Cost allocation tags.
     const backfill = new cr.AwsCustomResource(this, 'BackfillCostAllocationTags', {
       onCreate: {
         service: 'CostExplorer',
