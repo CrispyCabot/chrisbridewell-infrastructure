@@ -1,5 +1,6 @@
 import { CfnOutput, Stack, type StackProps } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
+import { AppBudgetsConstruct } from './constructs/app-budgets.js';
 import { AuthConstruct } from './constructs/auth.js';
 import { BudgetConstruct } from './constructs/budget.js';
 import { CostReportConstruct } from './constructs/cost-report.js';
@@ -7,6 +8,8 @@ import { KillSwitchConstruct } from './constructs/kill-switch.js';
 
 export interface MainStackProps extends StackProps {
   readonly budgetLimitUsd: number;
+  readonly appBudgetLimitUsd: number;
+  readonly appProjects: string[];
   readonly alertEmail: string;
   readonly killSwitchLimitUsd: number;
   readonly killSwitchMaxLambdaInvocationsPerFiveMinutes: number;
@@ -20,6 +23,13 @@ export class MainStack extends Stack {
     const budget = new BudgetConstruct(this, 'Budget', {
       limitUsd: props.budgetLimitUsd,
       alertEmail: props.alertEmail,
+    });
+
+    new AppBudgetsConstruct(this, 'AppBudgets', {
+      projects: props.appProjects,
+      limitUsd: props.appBudgetLimitUsd,
+      tagKey: 'project',
+      alertTopic: budget.topic,
     });
 
     new KillSwitchConstruct(this, 'KillSwitch', {
