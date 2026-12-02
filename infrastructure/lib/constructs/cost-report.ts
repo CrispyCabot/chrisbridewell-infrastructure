@@ -15,6 +15,9 @@ import { Construct } from 'constructs';
 import { fileURLToPath } from 'node:url';
 import type { CostReportConstructProps } from './CostReportConstructProps.js';
 
+export const COST_API_RATE_LIMIT = 2;
+export const COST_API_BURST_LIMIT = 5;
+
 const BACKFILL_MONTHS = 12;
 
 function backfillFrom(): string {
@@ -82,6 +85,8 @@ export class CostReportConstruct extends Construct {
     const integration = new HttpLambdaIntegration('Integration', fn);
     this.httpApi.addRoutes({ path: '/costs', methods: [apigwv2.HttpMethod.GET], integration });
     this.httpApi.addRoutes({ path: '/costs/refresh', methods: [apigwv2.HttpMethod.POST], integration });
+    const stage = this.httpApi.defaultStage?.node.defaultChild as apigwv2.CfnStage;
+    stage.defaultRouteSettings = { throttlingRateLimit: COST_API_RATE_LIMIT, throttlingBurstLimit: COST_API_BURST_LIMIT };
 
     new ssm.StringParameter(this, 'ApiUrlParam', {
       parameterName: '/core/costs/api-url',
