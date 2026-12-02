@@ -70,6 +70,7 @@ npx cdk deploy CoreInfra --require-approval never
   client of the shared pool whose user is in the `admin` group. The API URL
   is published at the SSM parameter `/core/costs/api-url`, and only the
   origins in `bin/app.ts` (`costReportOrigins`) may call it from a browser.
+  API Gateway throttles it to 2 requests a second (burst 5).
 - The OIDC provider for GitHub Actions is an account-level singleton already
   created by the `poster-walls-editor` repo's bootstrap stack; this repo's
   bootstrap stack references it rather than creating a second one.
