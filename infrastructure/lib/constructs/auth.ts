@@ -7,6 +7,7 @@ export class AuthConstruct extends Construct {
   readonly userPool: cognito.UserPool;
   readonly hostedDomain: string;
   readonly adminGroupName = 'admin';
+  readonly proGroupName = 'pro';
 
   get userPoolId(): string {
     return this.userPool.userPoolId;
@@ -90,6 +91,12 @@ export class AuthConstruct extends Construct {
       description: 'Admins across apps. Assign members in the AWS console only.',
     });
 
+    new cognito.CfnUserPoolGroup(this, 'ProGroup', {
+      userPoolId: this.userPoolId,
+      groupName: this.proGroupName,
+      description: 'Pro in every app with paid tiers, without paying. Assign members in the AWS console only.',
+    });
+
     new ssm.StringParameter(this, 'UserPoolIdParam', {
       parameterName: '/core/auth/user-pool-id',
       stringValue: this.userPoolId,
@@ -106,6 +113,12 @@ export class AuthConstruct extends Construct {
       parameterName: '/core/auth/admin-group',
       stringValue: this.adminGroupName,
       description: 'Cognito group whose members are admins in every app. Appears in the cognito:groups token claim.',
+    });
+
+    new ssm.StringParameter(this, 'ProGroupParam', {
+      parameterName: '/core/auth/pro-group',
+      stringValue: this.proGroupName,
+      description: 'Cognito group whose members get Pro in every app with paid tiers. Appears in the cognito:groups token claim.',
     });
   }
 }
