@@ -14,6 +14,7 @@ lib/
                          existing OIDC provider, owned by PosterWallsBootstrap)
   constructs/
     budget.ts            AWS Budgets cost alert + SNS email subscription
+    app-budgets.ts       one monthly budget per app, filtered by its project tag
     cost-report.ts       cached Cost Explorer snapshot and its admin-only API
     kill-switch.ts       turns off every app's API past a hard spending limit
 ```
@@ -46,6 +47,12 @@ npx cdk deploy CoreInfra --require-approval never
   plus a forecasted-to-exceed-100% warning. After the first deploy, AWS sends
   an SNS subscription-confirmation email to the alert address — alerts do not
   deliver until that link is clicked.
+- Each app also has its own monthly budget, named `<project>-monthly` and
+  filtered by its `project` tag, so one app's spend can't hide in the account
+  total. The limit is `appBudgetLimitUsd` in `bin/app.ts` (currently $20 a
+  month for every app), and they email the same alert address at 80% and 100%
+  of actual spend. The apps covered are listed in `appProjects`; add a new
+  app's `project` tag there when it is created.
 - The shared Cognito pool has an `admin` group, published at the SSM
   parameter `/core/auth/admin-group`. Its members are admins in every app that
   checks it: apps read the `cognito:groups` claim of the access token. Members
