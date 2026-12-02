@@ -18,6 +18,8 @@ const main = new MainStack(app, 'CoreInfra', {
   env,
   budgetLimitUsd: 10,
   alertEmail: 'cbridewell5@gmail.com',
+  killSwitchLimitUsd: 100,
+  killSwitchMaxLambdaInvocationsPerFiveMinutes: 10_000,
   costReportOrigins: ['https://chrisbridewell.dev', 'https://www.chrisbridewell.dev', 'http://localhost:5173'],
 });
 

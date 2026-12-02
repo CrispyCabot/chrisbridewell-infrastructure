@@ -15,9 +15,10 @@ lib/
   constructs/
     budget.ts            AWS Budgets cost alert + SNS email subscription
     cost-report.ts       cached Cost Explorer snapshot and its admin-only API
+    kill-switch.ts       turns off every app's API past a hard spending limit
 ```
 
-The cost report's Lambda code lives in `../services/cost-report/`.
+Lambda code lives in `../services/cost-report/` and `../services/kill-switch/`.
 
 ## Stacks
 
@@ -72,3 +73,54 @@ npx cdk deploy CoreInfra --require-approval never
 - The OIDC provider for GitHub Actions is an account-level singleton already
   created by the `poster-walls-editor` repo's bootstrap stack; this repo's
   bootstrap stack references it rather than creating a second one.
+
+## Cost kill switch
+
+When the account's spend passes a hard limit, the `cost-kill-switch` Lambda
+turns off every app's API. Websites keep loading; anything that calls an app
+API fails until it is restored. Settings live in `bin/app.ts`
+(`killSwitchLimitUsd`, currently $100 a month, and
+`killSwitchMaxLambdaInvocationsPerFiveMinutes`, currently 10,000).
+
+What trips it, through the `cost-kill-switch-triggers` SNS topic:
+
+- The `cost-kill-switch` budget, when actual monthly spend passes 100%, 150%
+  and 200% of the limit. Budgets data updates only a few times a day, so this
+  fires hours after the spend happened. Each threshold notifies once a month,
+  so the higher ones trip it again if it is restored while spend keeps rising.
+- The `cost-kill-switch-lambda-invocations` alarm, when the whole account runs
+  more Lambda invocations in five minutes than the setting allows. This is the
+  fast tripwire for a runaway loop or bot traffic.
+
+What it turns off: every Lambda function and HTTP API whose `project` tag is
+not `chrisbridewell-infrastructure`, found through the Resource Groups Tagging
+API, so new apps are covered as long as they tag their resources. It sets each
+function's reserved concurrency to 0 and each API stage's default and per-route
+throttle to 0 requests per second. Before changing anything it saves the
+previous settings to the SSM parameter `/core/kill-switch/state`, and it emails
+the budget alert address with what it turned off. Core infrastructure (Cognito,
+the cost report, the kill switch itself) and CloudFront are never touched.
+
+Turning things back on: in GitHub, open this repo's Actions tab, choose
+**Kill switch**, then **Run workflow** with action `restore`. It puts back each
+function's previous reserved concurrency (or removes the reservation) and each
+stage's previous throttle, deletes the saved state, and emails a confirmation.
+`status` shows whether it is tripped and what it covers; `trip` turns
+everything off by hand. From a terminal with AWS access, the same actions are:
+
+```bash
+aws lambda invoke --function-name cost-kill-switch --cli-binary-format raw-in-base64-out \
+  --payload '{"action":"restore"}' result.json && cat result.json
+```
+
+Look at the cost report at chrisbridewell.dev/admin to find what spent the
+money before restoring. Notes:
+
+- A stage that had no throttle before the trip comes back with the account
+  default (10,000 requests per second, burst 5,000), because a stage throttle
+  cannot be unset once written.
+- Deploying an app while the switch is tripped can lift that app's API
+  throttle if the deploy changes its stage; its Lambda stays off. Restore
+  first, or run `trip` again after the deploy.
+- Running `trip` again while tripped keeps the originally saved settings and
+  adds any resources created since.

@@ -18,12 +18,15 @@ const ACTUAL_THRESHOLDS = [50, 80, 100];
  * before it actually crosses the line.
  */
 export class BudgetConstruct extends Construct {
+  readonly topic: sns.Topic;
+
   constructor(scope: Construct, id: string, props: BudgetConstructProps) {
     super(scope, id);
 
     const topic = new sns.Topic(this, 'AlertTopic', {
       displayName: 'AWS Budget Alerts',
     });
+    this.topic = topic;
     topic.addSubscription(new subscriptions.EmailSubscription(props.alertEmail));
 
     // AWS Budgets publishes to the topic as a service, not as an account

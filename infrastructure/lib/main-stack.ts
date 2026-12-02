@@ -3,10 +3,13 @@ import { Construct } from 'constructs';
 import { AuthConstruct } from './constructs/auth.js';
 import { BudgetConstruct } from './constructs/budget.js';
 import { CostReportConstruct } from './constructs/cost-report.js';
+import { KillSwitchConstruct } from './constructs/kill-switch.js';
 
 export interface MainStackProps extends StackProps {
   readonly budgetLimitUsd: number;
   readonly alertEmail: string;
+  readonly killSwitchLimitUsd: number;
+  readonly killSwitchMaxLambdaInvocationsPerFiveMinutes: number;
   readonly costReportOrigins: string[];
 }
 
@@ -14,9 +17,17 @@ export class MainStack extends Stack {
   constructor(scope: Construct, id: string, props: MainStackProps) {
     super(scope, id, props);
 
-    new BudgetConstruct(this, 'Budget', {
+    const budget = new BudgetConstruct(this, 'Budget', {
       limitUsd: props.budgetLimitUsd,
       alertEmail: props.alertEmail,
+    });
+
+    new KillSwitchConstruct(this, 'KillSwitch', {
+      limitUsd: props.killSwitchLimitUsd,
+      maxLambdaInvocationsPerFiveMinutes: props.killSwitchMaxLambdaInvocationsPerFiveMinutes,
+      alertTopic: budget.topic,
+      tagKey: 'project',
+      excludedProjects: ['chrisbridewell-infrastructure'],
     });
 
     new CfnOutput(this, 'BudgetAlertEmail', {
