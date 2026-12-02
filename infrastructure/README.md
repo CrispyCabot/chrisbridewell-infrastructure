@@ -51,6 +51,9 @@ npx cdk deploy CoreInfra --require-approval never
   checks it: apps read the `cognito:groups` claim of the access token. Members
   are added only by hand in the AWS console (Cognito, the pool, Groups, admin,
   Add user to group). No app or pipeline assigns members.
+- It also has a `pro` group, published at `/core/auth/pro-group`. Its members
+  get Pro in every app with paid tiers without paying; `admin` members do too.
+  Members are added the same way (Groups, pro, Add user to group).
 - The cost report splits the account's costs by the `project` tag, which
   every app stack applies to all its resources (this repo tags its own stacks
   `chrisbridewell-infrastructure`). Deploying activates `project`,
