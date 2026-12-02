@@ -1,0 +1,43 @@
+name: Kill switch
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: restore turns every app API back on; status shows what is off; trip turns them off now
+        type: choice
+        options: [restore, status, trip]
+        default: restore
+
+concurrency:
+  group: kill-switch
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Invoke cost-kill-switch
+        env:
+          ACTION: ${{ inputs.action }}
+        run: |
+          aws lambda invoke --function-name cost-kill-switch \
+            --cli-binary-format raw-in-base64-out \
+            --payload "{\"action\":\"$ACTION\",\"reason\":\"Tripped from GitHub Actions\"}" \
+            result.json > invoke.json
+          {
+            echo "### Kill switch: $ACTION"
+            echo '```json'
+            jq . result.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          jq . result.json
+          if jq -e '.FunctionError' invoke.json > /dev/null; then exit 1; fi
+          if jq -e '(.failures // []) | length > 0' result.json > /dev/null; then exit 1; fi
