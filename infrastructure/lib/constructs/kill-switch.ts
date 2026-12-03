@@ -14,6 +14,7 @@ import type { KillSwitchConstructProps } from './KillSwitchConstructProps.js';
 
 export const KILL_SWITCH_FUNCTION_NAME = 'cost-kill-switch';
 const STATE_PARAMETER = '/core/kill-switch/state';
+export const KILL_SWITCH_RESERVED_CONCURRENCY = 2;
 
 // Budgets notifies once per threshold per month, so the higher thresholds trip the
 // switch again if it is restored while spend keeps climbing.
@@ -37,6 +38,7 @@ export class KillSwitchConstruct extends Construct {
       architecture: lambda.Architecture.ARM_64,
       memorySize: 256,
       timeout: Duration.minutes(2),
+      reservedConcurrentExecutions: KILL_SWITCH_RESERVED_CONCURRENCY,
       logGroup: new logs.LogGroup(this, 'FnLogGroup', {
         logGroupName: `/aws/lambda/${KILL_SWITCH_FUNCTION_NAME}`,
         retention: logs.RetentionDays.ONE_YEAR,

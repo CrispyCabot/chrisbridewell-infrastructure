@@ -114,8 +114,11 @@ the cost report, the kill switch itself) and CloudFront are never touched.
 
 Turning things back on: in GitHub, open this repo's Actions tab, choose
 **Kill switch**, then **Run workflow** with action `restore`. It puts back each
-function's previous reserved concurrency (or removes the reservation) and each
-stage's previous throttle, deletes the saved state, and emails a confirmation.
+function's previous reserved concurrency (or removes the reservation if it had
+none) and each stage's previous throttle, deletes the saved state, and emails a
+confirmation. App Lambdas set their reserved concurrency in their own CDK
+code; a trip reads those values before zeroing them, so restore puts the same
+numbers back.
 `status` shows whether it is tripped and what it covers; `trip` turns
 everything off by hand. From a terminal with AWS access, the same actions are:
 
@@ -131,7 +134,13 @@ money before restoring. Notes:
   default (10,000 requests per second, burst 5,000), because a stage throttle
   cannot be unset once written.
 - Deploying an app while the switch is tripped can lift that app's API
-  throttle if the deploy changes its stage; its Lambda stays off. Restore
-  first, or run `trip` again after the deploy.
+  throttle if the deploy changes its stage, and can put back its Lambda's
+  reserved concurrency if the deploy changes the function. Restore first, or
+  run `trip` again after the deploy; a second trip keeps the values saved by
+  the first.
+- The kill switch and cost report Lambdas each reserve 2 concurrent executions
+  (`KILL_SWITCH_RESERVED_CONCURRENCY`, `COST_REPORT_RESERVED_CONCURRENCY`), so
+  the kill switch can always run, even when the account is busy, and a restore
+  can run while a trip is still finishing.
 - Running `trip` again while tripped keeps the originally saved settings and
   adds any resources created since.
