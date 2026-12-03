@@ -17,6 +17,7 @@ import type { CostReportConstructProps } from './CostReportConstructProps.js';
 
 export const COST_API_RATE_LIMIT = 2;
 export const COST_API_BURST_LIMIT = 5;
+export const COST_REPORT_RESERVED_CONCURRENCY = 2;
 
 const BACKFILL_MONTHS = 12;
 
@@ -51,6 +52,7 @@ export class CostReportConstruct extends Construct {
       architecture: lambda.Architecture.ARM_64,
       memorySize: 512,
       timeout: Duration.minutes(2),
+      reservedConcurrentExecutions: COST_REPORT_RESERVED_CONCURRENCY,
       logGroup: new logs.LogGroup(this, 'FnLogGroup', {
         retention: logs.RetentionDays.ONE_MONTH,
         removalPolicy: RemovalPolicy.DESTROY,
