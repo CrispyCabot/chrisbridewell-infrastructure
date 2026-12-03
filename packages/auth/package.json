@@ -1,6 +1,6 @@
 {
   "name": "@chrisbridewell/auth",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared Cognito sign-in screen and session provider for apps on the shared user pool.",
   "type": "module",
   "license": "UNLICENSED",

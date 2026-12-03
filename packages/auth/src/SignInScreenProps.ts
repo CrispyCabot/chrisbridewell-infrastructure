@@ -8,5 +8,7 @@ export interface SignInScreenProps {
   passwordHint?: string;
   footer?: ReactNode;
   fullScreen?: boolean;
+  subtitle?: string;
+  allowSignUp?: boolean;
   onSignedIn?: () => void;
 }

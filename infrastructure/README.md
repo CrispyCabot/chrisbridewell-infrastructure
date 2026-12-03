@@ -17,9 +17,11 @@ lib/
     app-budgets.ts       one monthly budget per app, filtered by its project tag
     cost-report.ts       cached Cost Explorer snapshot and its admin-only API
     kill-switch.ts       turns off every app's API past a hard spending limit
+    account-deletion.ts  deletes a shared-pool account after every app purges it
 ```
 
-Lambda code lives in `../services/cost-report/` and `../services/kill-switch/`.
+Lambda code lives in `../services/cost-report/`, `../services/kill-switch/`
+and `../services/account-deletion/`.
 
 ## Stacks
 
@@ -144,3 +146,36 @@ money before restoring. Notes:
   can run while a trip is still finishing.
 - Running `trip` again while tripped keeps the originally saved settings and
   adds any resources created since.
+
+## Account deletion
+
+One account in the shared Cognito pool signs in to every app, so deleting an
+account removes the user's data from every app and then the Cognito user.
+
+```
+app UI (DeleteAccountPanel / DeleteAccountPage in @chrisbridewell/auth)
+  -> app API: DELETE /v1/account (verifies the user's token)
+    -> account-deletion Lambda  {"sub", "requestedBy"}
+      -> every <app>-account-purge Lambda listed under /core/account-deletion/purgers  {"sub", "email"}
+      -> AdminDeleteUser, only if every purge succeeded
+```
+
+- The `account-deletion` Lambda (name published at the SSM parameter
+  `/core/account-deletion/function-name`) returns
+  `{ deleted, purged, failed }`. When any purge fails it leaves the Cognito
+  user in place and returns `deleted: false`, so the user can try again.
+- Each app registers its purge Lambda by writing its function name to the SSM
+  parameter `/core/account-deletion/purgers/<project>`. The function must be
+  named `<project>-account-purge`, because the deletion Lambda may only invoke
+  functions ending in `-account-purge`. A purge must be idempotent: it can run
+  more than once for the same user, and it may run after the Cognito user is
+  already gone (`email` is then `null`).
+- Each app's API role needs `lambda:InvokeFunction` on the `account-deletion`
+  function. The call is synchronous and the deletion Lambda times out after 25
+  seconds, under API Gateway's 30-second limit.
+- A new app on the shared pool must add a purge Lambda before launch, or its
+  users' data survives their account.
+- While the cost kill switch is tripped, app purge Lambdas have no
+  concurrency, so deletions fail and the user is asked to try again later.
+- The deletion Lambda reserves 2 concurrent executions
+  (`ACCOUNT_DELETION_RESERVED_CONCURRENCY`).

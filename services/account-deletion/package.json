@@ -1,0 +1,17 @@
+{
+  "name": "@chrisbridewell/account-deletion",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1179.0",
+    "@aws-sdk/client-lambda": "^3.1179.0",
+    "@aws-sdk/client-ssm": "^3.1179.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1"
+  }
+}

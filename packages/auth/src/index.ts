@@ -7,3 +7,7 @@ export type { SignInScreenProps } from './SignInScreenProps.js';
 export type { SignInStep } from './SignInStep.js';
 export { CognitoAuthProvider, useCognitoAuth } from './CognitoAuthProvider.js';
 export { SignInScreen } from './SignInScreen.js';
+export type { DeleteAccountPageProps } from './DeleteAccountPageProps.js';
+export type { DeleteAccountPanelProps } from './DeleteAccountPanelProps.js';
+export { DeleteAccountPage } from './DeleteAccountPage.js';
+export { DeleteAccountPanel } from './DeleteAccountPanel.js';

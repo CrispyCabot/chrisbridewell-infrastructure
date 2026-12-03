@@ -10,6 +10,7 @@
   --_cba-muted: #6c6779;
   --_cba-border: #e3e0ec;
   --_cba-danger: #b3261e;
+  --_cba-danger-ink: #ffffff;
   --_cba-radius: 16px;
   --_cba-font: inherit;
 
@@ -40,6 +41,7 @@
     --_cba-muted: #a19bb3;
     --_cba-border: #352f45;
     --_cba-danger: #ff8a80;
+    --_cba-danger-ink: #2b0a08;
   }
 }
 
@@ -51,6 +53,21 @@
 
 .cba-root--full {
   min-height: 100dvh;
+}
+
+.cba-root--inline {
+  padding: 0;
+  align-items: stretch;
+}
+
+.cba-root--inline::before {
+  display: none;
+}
+
+.cba-root--inline .cba-card {
+  max-width: none;
+  box-shadow: none;
+  animation: none;
 }
 
 .cba-root::before {
@@ -277,6 +294,30 @@
 .cba-submit:disabled {
   cursor: progress;
   opacity: 0.8;
+}
+
+.cba-submit--danger {
+  --cba-a: var(--cba-danger, var(--_cba-danger));
+  color: var(--cba-danger-ink, var(--_cba-danger-ink));
+}
+
+.cba-details {
+  margin: 0 0 20px;
+  color: var(--cba-muted, var(--_cba-muted));
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.cba-details > :first-child {
+  margin-top: 0;
+}
+
+.cba-details > :last-child {
+  margin-bottom: 0;
+}
+
+.cba-details ul {
+  padding-left: 1.2em;
 }
 
 .cba-spinner {
