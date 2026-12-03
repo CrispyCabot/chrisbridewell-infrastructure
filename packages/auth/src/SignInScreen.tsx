@@ -9,10 +9,12 @@ import {
   signUp,
 } from 'aws-amplify/auth';
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { takeAccountDeletedNotice } from './accountDeletedNotice.js';
 import { friendlyError } from './friendlyError.js';
 import { PasswordField } from './PasswordField.js';
 import type { SignInScreenProps } from './SignInScreenProps.js';
 import type { SignInStep } from './SignInStep.js';
+import { SubmitButton } from './SubmitButton.js';
 import { TextField } from './TextField.js';
 
 const DEFAULT_PASSWORD_HINT = 'At least 12 characters, with upper and lower case letters and a number.';
@@ -24,6 +26,8 @@ export function SignInScreen({
   passwordHint = DEFAULT_PASSWORD_HINT,
   footer,
   fullScreen = false,
+  subtitle: signInSubtitle,
+  allowSignUp = true,
   onSignedIn,
 }: SignInScreenProps) {
   const [step, setStep] = useState<SignInStep>(initialStep);
@@ -32,7 +36,7 @@ export function SignInScreen({
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(takeAccountDeletedNotice);
   const [busy, setBusy] = useState(false);
 
   const username = email.trim();
@@ -116,7 +120,7 @@ export function SignInScreen({
   switch (step) {
     case 'signIn':
       title = 'Welcome back';
-      subtitle = `Sign in to ${appName}.`;
+      subtitle = signInSubtitle ?? `Sign in to ${appName}.`;
       form = (
         <form className="cba-form" onSubmit={submit(() => finishSignIn(password))}>
           <TextField label="Email" type="email" autoComplete="username" value={email} onChange={setEmail} autoFocus />
@@ -130,11 +134,13 @@ export function SignInScreen({
           <SubmitButton busy={busy}>Sign in</SubmitButton>
         </form>
       );
-      switcher = (
-        <>
-          New here? {linkButton('Create an account', () => go('signUp'))}
-        </>
-      );
+      if (allowSignUp) {
+        switcher = (
+          <>
+            New here? {linkButton('Create an account', () => go('signUp'))}
+          </>
+        );
+      }
       break;
 
     case 'signUp':
@@ -270,15 +276,6 @@ export function SignInScreen({
       </div>
       {footer !== undefined && <div className="cba-footer">{footer}</div>}
     </div>
-  );
-}
-
-function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
-  return (
-    <button type="submit" className="cba-submit" disabled={busy} aria-busy={busy}>
-      {busy && <span className="cba-spinner" aria-hidden="true" />}
-      <span>{children}</span>
-    </button>
   );
 }
 

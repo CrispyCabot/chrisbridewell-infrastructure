@@ -15,7 +15,7 @@ so existing users stay signed in.
 Releases are published as tarballs on this repo's GitHub releases:
 
 ```bash
-npm install https://github.com/CrispyCabot/chrisbridewell-infrastructure/releases/download/auth-v0.1.0/chrisbridewell-auth-0.1.0.tgz
+npm install https://github.com/CrispyCabot/chrisbridewell-infrastructure/releases/download/auth-v0.2.0/chrisbridewell-auth-0.2.0.tgz
 ```
 
 The app client must allow `ALLOW_USER_SRP_AUTH` and `ALLOW_REFRESH_TOKEN_AUTH`.
@@ -36,7 +36,34 @@ if (status === 'signed-out') return <SignInScreen appName="My app" />;
 
 `session` holds `idToken`, `accessToken`, `sub`, `email` and `expiresAt`.
 `SignInScreen` also takes `logo`, `initialStep` (`'signIn'` or `'signUp'`),
-`passwordHint`, `footer`, `fullScreen` and `onSignedIn`.
+`passwordHint`, `footer`, `fullScreen`, `subtitle` (replaces the sign-in
+step's subtitle), `allowSignUp` (default `true`) and `onSignedIn`.
+
+## Account deletion
+
+Every app on the shared pool offers account deletion in two places: inside the
+app (web and Android), and on a public web page that Google Play links to.
+
+```tsx
+import { DeleteAccountPage, DeleteAccountPanel } from '@chrisbridewell/auth';
+
+// Inside the signed-in app, for example on a settings page
+<DeleteAccountPanel appName="My app" onDelete={deleteMyAccount} appDataSummary={<p>...</p>} />
+
+// Public route such as /delete-account, outside the app's sign-in gate
+<DeleteAccountPage appName="My app" onDelete={deleteMyAccount} appDataSummary={<p>...</p>} />
+```
+
+`onDelete(session)` calls the app's own API (`DELETE /v1/account` by
+convention) and throws an `Error` whose message is shown to the user if it
+fails. The user confirms by typing their email. On success the panel signs
+out, and the next `SignInScreen` shows that the account was deleted.
+`DeleteAccountPage` signs the user in first (sign-up hidden) and ends on an
+"Account deleted" card.
+
+The shared pool means one account signs in to every app, so the copy says that
+deleting it removes the sign-in and data in all of them. The server side lives
+in this repo's `account-deletion` Lambda; see the infrastructure README.
 
 ## Theming
 

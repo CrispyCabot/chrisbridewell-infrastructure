@@ -1,5 +1,6 @@
 import { CfnOutput, Stack, type StackProps } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
+import { AccountDeletionConstruct } from './constructs/account-deletion.js';
 import { AppBudgetsConstruct } from './constructs/app-budgets.js';
 import { AuthConstruct } from './constructs/auth.js';
 import { BudgetConstruct } from './constructs/budget.js';
@@ -50,6 +51,8 @@ export class MainStack extends Stack {
     new CfnOutput(this, 'UserPoolId', { value: auth.userPoolId });
     new CfnOutput(this, 'CognitoHostedDomain', { value: auth.hostedDomain });
     new CfnOutput(this, 'AdminGroupName', { value: auth.adminGroupName });
+
+    new AccountDeletionConstruct(this, 'AccountDeletion', { userPool: auth.userPool });
 
     const costReport = new CostReportConstruct(this, 'CostReport', {
       userPoolId: auth.userPoolId,
