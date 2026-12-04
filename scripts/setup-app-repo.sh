@@ -4,6 +4,22 @@ set -euo pipefail
 
 CONFIG="${APP_REPO_SECRETS_CONFIG:-$HOME/.config/chrisbridewell/app-repo-secrets.env}"
 
+update_and_rerun() {
+  local dir before
+  dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  before="$(git -C "$dir" rev-parse HEAD)"
+  if ! git -C "$dir" pull --ff-only --quiet; then
+    echo "Couldn't update chrisbridewell-infrastructure with git pull; using the local copy." >&2
+    return
+  fi
+  # Bash reads a script as it runs, so a changed script must be restarted from here.
+  if [ "$(git -C "$dir" rev-parse HEAD)" != "$before" ]; then
+    echo "Updated chrisbridewell-infrastructure; running the new script."
+    SETUP_APP_REPO_UPDATED=1 exec bash "$dir/setup-app-repo.sh" "$@"
+  fi
+}
+if [ -z "${SETUP_APP_REPO_UPDATED:-}" ]; then update_and_rerun "$@"; fi
+
 usage() {
   cat <<USAGE
 Usage: scripts/setup-app-repo.sh <owner/repo> [options]
