@@ -2,6 +2,19 @@
 # Sets the GitHub Actions secrets and variables an app repo needs. Values only ever go to gh through stdin.
 set -euo pipefail
 
+if [ -z "${SETUP_APP_REPO_UPDATED:-}" ]; then
+  ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+  BEFORE="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
+  if git -C "$ROOT" pull --ff-only --quiet; then
+    if [ "$(git -C "$ROOT" rev-parse HEAD)" != "$BEFORE" ]; then
+      echo "Updated $ROOT to the latest main, restarting with it."
+      SETUP_APP_REPO_UPDATED=1 exec bash "$0" "$@"
+    fi
+  else
+    echo "Could not git pull $ROOT, carrying on with the local copy." >&2
+  fi
+fi
+
 CONFIG="${APP_REPO_SECRETS_CONFIG:-$HOME/.config/chrisbridewell/app-repo-secrets.env}"
 
 usage() {
