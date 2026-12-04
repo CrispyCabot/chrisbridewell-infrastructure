@@ -24,6 +24,7 @@ const main = new MainStack(app, 'CoreInfra', {
     'collectible-catalog',
     'household-manager',
     'open-world-baseball-sim',
+    'photo-swiper',
     'poster-walls-editor',
     'wedding-website',
   ],
