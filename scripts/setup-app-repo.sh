@@ -33,7 +33,6 @@ Sets whichever of these it is given; anything left out is skipped and listed at 
   --aws-deploy-role-arn <arn>    AWS_DEPLOY_ROLE_ARN (this app's GitHub deploy role)
   --aws-region <region>          AWS_REGION repo variable
   --play-track <track>           PLAY_TRACK repo variable (workflows default to alpha)
-  --play-release-status <status> PLAY_RELEASE_STATUS repo variable (workflows default to completed)
   --all-shared                   Shorthand for every shared value found in the config file
 
 Defaults for the shared values can live in $CONFIG,
@@ -70,7 +69,7 @@ fi
 CONFIG_DEBUG_KEYSTORE="$DEBUG_KEYSTORE" CONFIG_UPLOAD_KEYSTORE="$UPLOAD_KEYSTORE"
 CONFIG_PLAY_SERVICE_ACCOUNT="$PLAY_SERVICE_ACCOUNT" CONFIG_AWS_REGION="$AWS_REGION"
 DEBUG_KEYSTORE="" UPLOAD_KEYSTORE="" PLAY_SERVICE_ACCOUNT="" AWS_REGION=""
-UPLOAD_PASSWORD=false DEPLOY_ROLE_ARN="" PLAY_TRACK="" PLAY_RELEASE_STATUS=""
+UPLOAD_PASSWORD=false DEPLOY_ROLE_ARN="" PLAY_TRACK=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -81,7 +80,6 @@ while [ $# -gt 0 ]; do
     --aws-deploy-role-arn) DEPLOY_ROLE_ARN="$2"; shift 2 ;;
     --aws-region) AWS_REGION="$2"; shift 2 ;;
     --play-track) PLAY_TRACK="$2"; shift 2 ;;
-    --play-release-status) PLAY_RELEASE_STATUS="$2"; shift 2 ;;
     --all-shared)
       DEBUG_KEYSTORE="${DEBUG_KEYSTORE:-$CONFIG_DEBUG_KEYSTORE}"
       UPLOAD_KEYSTORE="${UPLOAD_KEYSTORE:-$CONFIG_UPLOAD_KEYSTORE}"
@@ -143,7 +141,6 @@ set_variable() {
 }
 if [ -n "$AWS_REGION" ]; then set_variable AWS_REGION "$AWS_REGION"; else skipped+=("AWS_REGION (variable)"); fi
 if [ -n "$PLAY_TRACK" ]; then set_variable PLAY_TRACK "$PLAY_TRACK"; fi
-if [ -n "$PLAY_RELEASE_STATUS" ]; then set_variable PLAY_RELEASE_STATUS "$PLAY_RELEASE_STATUS"; fi
 
 echo
 echo "Set on $REPO: ${set_names[*]:-nothing}"
