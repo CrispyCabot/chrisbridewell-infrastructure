@@ -1,0 +1,201 @@
+/* Themed through the same --cba-* tokens as @chrisbridewell/auth; set them on .agc-root or an ancestor. */
+.agc-root {
+  --_agc-accent: #6b4fd8;
+  --_agc-accent-ink: #ffffff;
+  --_agc-surface: #ffffff;
+  --_agc-field: #f7f6fb;
+  --_agc-text: #1d1a26;
+  --_agc-muted: #6c6779;
+  --_agc-border: #e3e0ec;
+  --_agc-radius: 16px;
+
+  --agc-accent: var(--cba-accent, var(--_agc-accent));
+  --agc-accent-ink: var(--cba-accent-ink, var(--_agc-accent-ink));
+  --agc-surface: var(--cba-surface, var(--_agc-surface));
+  --agc-field: var(--cba-field, var(--_agc-field));
+  --agc-text: var(--cba-text, var(--_agc-text));
+  --agc-muted: var(--cba-muted, var(--_agc-muted));
+  --agc-border: var(--cba-border, var(--_agc-border));
+  --agc-radius: var(--cba-radius, var(--_agc-radius));
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 20px;
+  background: var(--agc-surface);
+  color: var(--agc-text);
+  border: 1px solid var(--agc-border);
+  border-radius: var(--agc-radius);
+  font-family: var(--cba-font, inherit);
+  line-height: 1.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  .agc-root {
+    --_agc-accent: #a48bff;
+    --_agc-accent-ink: #14111d;
+    --_agc-surface: #1c1928;
+    --_agc-field: #24202f;
+    --_agc-text: #efecf6;
+    --_agc-muted: #a19bb3;
+    --_agc-border: #352f45;
+  }
+}
+
+.agc-root *,
+.agc-root *::before,
+.agc-root *::after {
+  box-sizing: inherit;
+}
+
+.agc-heading {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.agc-intro,
+.agc-where,
+.agc-note {
+  margin: 0;
+  color: var(--agc-muted);
+  font-size: 0.9rem;
+}
+
+.agc-note {
+  padding: 10px 12px;
+  border-radius: calc(var(--agc-radius) - 6px);
+  background: color-mix(in srgb, var(--agc-accent) 10%, transparent);
+  color: var(--agc-text);
+  font-size: 0.85rem;
+}
+
+.agc-url {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agc-url__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--agc-muted);
+}
+
+.agc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agc-tab {
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--agc-text);
+  background: var(--agc-field);
+  border: 1px solid var(--agc-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.agc-tab:hover {
+  border-color: color-mix(in srgb, var(--agc-accent) 45%, var(--agc-border));
+}
+
+.agc-tab:focus-visible,
+.agc-copy:focus-visible {
+  outline: 2px solid var(--agc-accent);
+  outline-offset: 2px;
+}
+
+.agc-tab--active {
+  background: var(--agc-accent);
+  border-color: var(--agc-accent);
+  color: var(--agc-accent-ink);
+}
+
+.agc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.agc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.agc-step {
+  padding-left: 2px;
+}
+
+.agc-step::marker {
+  font-weight: 700;
+  color: var(--agc-accent);
+}
+
+.agc-step__text a {
+  color: var(--agc-accent);
+}
+
+.agc-step__text code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--agc-field);
+  font-size: 0.85em;
+}
+
+.agc-step .agc-code {
+  margin-top: 6px;
+}
+
+.agc-code {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  background: var(--agc-field);
+  border: 1px solid var(--agc-border);
+  border-radius: calc(var(--agc-radius) - 6px);
+}
+
+.agc-code__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: all;
+}
+
+.agc-copy {
+  flex: none;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--agc-accent-ink);
+  background: var(--agc-accent);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.agc-footer {
+  font-size: 0.85rem;
+  color: var(--agc-muted);
+}
