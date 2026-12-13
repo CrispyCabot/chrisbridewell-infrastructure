@@ -2,6 +2,7 @@
 import { App, Tags } from 'aws-cdk-lib';
 import { BootstrapStack } from '../lib/bootstrap-stack.js';
 import { MainStack } from '../lib/main-stack.js';
+import { SportsAdMuterStack } from '../lib/sports-ad-muter/sports-ad-muter-stack.js';
 
 const app = new App();
 
@@ -26,6 +27,7 @@ const main = new MainStack(app, 'CoreInfra', {
     'open-world-baseball-sim',
     'photo-swiper',
     'poster-walls-editor',
+    'sports-ad-muter',
     'wedding-website',
   ],
   alertEmail: 'cbridewell5@gmail.com',
@@ -42,6 +44,10 @@ const bootstrap = new BootstrapStack(app, 'CoreInfraBootstrap', {
   githubOwnerId: '18431358',
   githubRepoId: '1336051234',
 });
+
+const sportsAdMuter = new SportsAdMuterStack(app, 'SportsAdMuter', { stackName: 'SportsAdMuter', env });
+Tags.of(sportsAdMuter).add('environment', 'prd');
+Tags.of(sportsAdMuter).add('project', 'sports-ad-muter');
 
 // Per PRACTICES.md: everything in the personal AWS account gets an
 // environment tag. This repo currently only ever deploys one environment.

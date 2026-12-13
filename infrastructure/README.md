@@ -18,6 +18,9 @@ lib/
     cost-report.ts       cached Cost Explorer snapshot and its admin-only API
     kill-switch.ts       turns off every app's API past a hard spending limit
     account-deletion.ts  deletes a shared-pool account after every app purges it
+  sports-ad-muter/
+    sports-ad-muter-stack.ts  the ad muter's own stack
+    recordings-bucket.ts      S3 bucket for its test recordings
 ```
 
 Lambda code lives in `../services/cost-report/`, `../services/kill-switch/`
@@ -28,6 +31,7 @@ and `../services/account-deletion/`.
 | Stack | Deployed by | Contains |
 |---|---|---|
 | `CoreInfra` | GitHub Actions on push to `main` | the shared infrastructure |
+| `SportsAdMuter` | GitHub Actions on push to `main` | the S3 bucket `sports-ad-muter-recordings` for the [ad muter](https://github.com/CrispyCabot/sports-ad-muter)'s test recordings |
 | `CoreInfraBootstrap` | by hand, once, from a local admin identity | the deploy role |
 
 `CoreInfraBootstrap` is deployed by hand, once. GitHub Actions cannot deploy
@@ -38,7 +42,7 @@ it, because it is what grants GitHub the ability to deploy anything.
 ```bash
 npx cdk synth --quiet     # generate templates; no AWS access needed
 npx cdk diff              # compare against what is deployed
-npx cdk deploy CoreInfra --require-approval never
+npx cdk deploy CoreInfra SportsAdMuter --require-approval never
 ```
 
 `cdk.out/` is generated and git-ignored.
@@ -55,6 +59,10 @@ npx cdk deploy CoreInfra --require-approval never
   month for every app), and they email the same alert address at 80% and 100%
   of actual spend. The apps covered are listed in `appProjects`; add a new
   app's `project` tag there when it is created.
+- The ad muter has no other AWS infrastructure, so its stack lives here instead
+  of in its own repo. Its resources are tagged `project: sports-ad-muter`. The
+  bucket is private, keeps replaced and deleted files for 30 days, and stays if
+  the stack is deleted.
 - The shared Cognito pool has an `admin` group, published at the SSM
   parameter `/core/auth/admin-group`. Its members are admins in every app that
   checks it: apps read the `cognito:groups` claim of the access token. Members

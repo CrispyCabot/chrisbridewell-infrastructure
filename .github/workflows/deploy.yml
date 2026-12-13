@@ -42,5 +42,5 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Deploy infrastructure
-        run: npx cdk deploy CoreInfra --require-approval never
+        run: npx cdk deploy CoreInfra SportsAdMuter --require-approval never
         working-directory: infrastructure
