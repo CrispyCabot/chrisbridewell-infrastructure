@@ -33,6 +33,15 @@ export class AuthConstruct extends Construct {
         requireSymbols: false,
       },
       accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
+      // Cognito's own sender allows about 50 emails a day. The domain identity
+      // lives in the Domains stack, and SES must be out of sandbox first.
+      email: cognito.UserPoolEmail.withSES({
+        fromEmail: 'no-reply@chrisbridewell.dev',
+        fromName: 'Chris Bridewell Apps',
+        replyTo: 'support@chrisbridewell.dev',
+        sesRegion: 'us-east-1',
+        sesVerifiedDomain: 'chrisbridewell.dev',
+      }),
       mfa: cognito.Mfa.OFF,
       removalPolicy: RemovalPolicy.RETAIN,
     });
