@@ -21,6 +21,8 @@ jobs:
       - run: npm run typecheck
       - run: npx cdk synth --quiet
         working-directory: infrastructure
+        env:
+          EMAIL_FORWARD_TO: ${{ secrets.EMAIL_FORWARD_TO }}
 
   deploy:
     needs: verify
@@ -44,3 +46,5 @@ jobs:
       - name: Deploy infrastructure
         run: npx cdk deploy CoreInfra SportsAdMuter Domains --require-approval never
         working-directory: infrastructure
+        env:
+          EMAIL_FORWARD_TO: ${{ secrets.EMAIL_FORWARD_TO }}

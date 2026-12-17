@@ -17,3 +17,5 @@ jobs:
       - run: npm run build --workspace @chrisbridewell/agent-connect
       - run: npx cdk synth --quiet
         working-directory: infrastructure
+        env:
+          EMAIL_FORWARD_TO: ${{ secrets.EMAIL_FORWARD_TO }}

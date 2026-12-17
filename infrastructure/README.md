@@ -26,10 +26,11 @@ lib/
     chrisbridewell-dev-zone.ts  apex records and the app subdomain delegations
     natiking-com-zone.ts      natiking.com (GitHub Pages)
     wiffle-ninja-zone.ts      wiffle.ninja (Firebase Hosting)
+    email-forwarding.ts       SES receiving and forwarding for chrisbridewell.dev
 ```
 
-Lambda code lives in `../services/cost-report/`, `../services/kill-switch/`
-and `../services/account-deletion/`.
+Lambda code lives in `../services/cost-report/`, `../services/kill-switch/`,
+`../services/account-deletion/` and `../services/email-forwarder/`.
 
 ## Stacks
 
@@ -116,6 +117,18 @@ which are what the registrar points the domain at.
   app's delegation is added to `APP_ZONE_DELEGATIONS` with the name servers
   from its stack's output.
 - natiking.com points at GitHub Pages and wiffle.ninja at Firebase Hosting.
+
+### Email forwarding
+
+Mail to support@, householdmanager@ and collectiblecatalog@chrisbridewell.dev
+reaches SES through the apex MX record. SES keeps each message in an S3 bucket
+for 30 days and the `email-forwarder` Lambda sends a copy to one inbox, from
+forwarder@chrisbridewell.dev with the original sender as Reply-To. The inbox
+address comes from the `EMAIL_FORWARD_TO` repository secret, so it never
+appears in this public repo; synth fails without it. To forward another
+address, add its local part to the list in `domains-stack.ts`. The same stack
+verifies chrisbridewell.dev as an SES identity (DKIM, a `mail.` MAIL FROM
+domain and DMARC), which other senders on the domain can use.
 
 The `Compare DNS` workflow asks Namecheap's name server and each Route 53 zone
 the same questions and lists every answer that differs. Run it before

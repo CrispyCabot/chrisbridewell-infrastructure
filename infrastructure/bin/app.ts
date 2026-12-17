@@ -51,7 +51,9 @@ const sportsAdMuter = new SportsAdMuterStack(app, 'SportsAdMuter', { stackName: 
 Tags.of(sportsAdMuter).add('environment', 'prd');
 Tags.of(sportsAdMuter).add('project', 'sports-ad-muter');
 
-const domains = new DomainsStack(app, 'Domains', { stackName: 'Domains', env });
+const emailForwardTo = process.env.EMAIL_FORWARD_TO;
+if (!emailForwardTo) throw new Error('EMAIL_FORWARD_TO is not set; it comes from the repository secret of the same name');
+const domains = new DomainsStack(app, 'Domains', { stackName: 'Domains', env, emailForwardTo });
 
 // Per PRACTICES.md: everything in the personal AWS account gets an
 // environment tag. This repo currently only ever deploys one environment.
