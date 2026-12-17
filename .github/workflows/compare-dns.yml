@@ -1,0 +1,38 @@
+name: Compare DNS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Compare Namecheap's answers with the Route 53 zone's
+        run: |
+          labels="@ www _3c52d1b26d69d5f359b4fdcd9c4b583b _71ddc664a623efe5c6f911b3a2a923cf.www household-manager poster-editor collectible-catalog ai-playground open-world-baseball-sim photo-swiper minecraft"
+          differences=0
+          for domain in chrisbridewell.dev natiking.com wiffle.ninja; do
+            zone_id=$(aws route53 list-hosted-zones-by-name --dns-name "$domain" --max-items 1 --query 'HostedZones[0].Id' --output text)
+            route53=$(aws route53 get-hosted-zone --id "$zone_id" --query 'DelegationSet.NameServers[0]' --output text)
+            echo "## $domain: dns1.registrar-servers.com vs $route53"
+            for label in $labels; do
+              name=$([ "$label" = "@" ] && echo "$domain" || echo "$label.$domain")
+              for type in A AAAA CNAME MX TXT NS CAA; do
+                [ "$label" = "@" ] && [ "$type" = "NS" ] && continue
+                old=$(dig +norecurse +short "$type" "$name" @dns1.registrar-servers.com | sort | tr '\n' ' ')
+                new=$(dig +norecurse +short "$type" "$name" "@$route53" | sort | tr '\n' ' ')
+                if [ "$old" != "$new" ]; then
+                  echo "DIFFERENT $type $name | Namecheap: $old| Route 53: $new"
+                  differences=$((differences + 1))
+                fi
+              done
+            done
+          done
+          echo "$differences differences"

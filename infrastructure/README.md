@@ -21,6 +21,11 @@ lib/
   sports-ad-muter/
     sports-ad-muter-stack.ts  the ad muter's own stack
     recordings-bucket.ts      S3 bucket for its test recordings
+  domains/
+    domains-stack.ts          hosted zones for the account's domains
+    chrisbridewell-dev-zone.ts  apex records and the app subdomain delegations
+    natiking-com-zone.ts      natiking.com (GitHub Pages)
+    wiffle-ninja-zone.ts      wiffle.ninja (Firebase Hosting)
 ```
 
 Lambda code lives in `../services/cost-report/`, `../services/kill-switch/`
@@ -32,6 +37,7 @@ and `../services/account-deletion/`.
 |---|---|---|
 | `CoreInfra` | GitHub Actions on push to `main` | the shared infrastructure |
 | `SportsAdMuter` | GitHub Actions on push to `main` | the S3 bucket `sports-ad-muter-recordings` for the [ad muter](https://github.com/CrispyCabot/sports-ad-muter)'s test recordings |
+| `Domains` | GitHub Actions on push to `main` | Route 53 hosted zones for chrisbridewell.dev, natiking.com and wiffle.ninja |
 | `CoreInfraBootstrap` | by hand, once, from a local admin identity | the deploy role |
 
 `CoreInfraBootstrap` is deployed by hand, once. GitHub Actions cannot deploy
@@ -42,7 +48,7 @@ it, because it is what grants GitHub the ability to deploy anything.
 ```bash
 npx cdk synth --quiet     # generate templates; no AWS access needed
 npx cdk diff              # compare against what is deployed
-npx cdk deploy CoreInfra SportsAdMuter --require-approval never
+npx cdk deploy CoreInfra SportsAdMuter Domains --require-approval never
 ```
 
 `cdk.out/` is generated and git-ignored.
@@ -94,6 +100,27 @@ npx cdk deploy CoreInfra SportsAdMuter --require-approval never
 - The OIDC provider for GitHub Actions is an account-level singleton already
   created by the `poster-walls-editor` repo's bootstrap stack; this repo's
   bootstrap stack references it rather than creating a second one.
+
+## Domains
+
+The `Domains` stack holds a Route 53 hosted zone for each domain registered to
+this account: chrisbridewell.dev, natiking.com and wiffle.ninja. The zones are
+retained if the stack is deleted. Its outputs list each zone's name servers,
+which are what the registrar points the domain at.
+
+- chrisbridewell.dev: the apex is an alias, and `www` a CNAME, to the home
+  website's CloudFront distribution (CrispyCabot/chrisbridewell-home-website);
+  the two `_...` CNAMEs keep that site's ACM certificate renewing; the TXT
+  record verifies the domain in Search Console. Each app subdomain is
+  delegated by NS records to the hosted zone in that app's own stack. A new
+  app's delegation is added to `APP_ZONE_DELEGATIONS` with the name servers
+  from its stack's output.
+- natiking.com points at GitHub Pages and wiffle.ninja at Firebase Hosting.
+
+The `Compare DNS` workflow asks Namecheap's name server and each Route 53 zone
+the same questions and lists every answer that differs. Run it before
+changing a domain's name servers. The apex A and AAAA answers of
+chrisbridewell.dev can differ only in which CloudFront addresses they return.
 
 ## Cost kill switch
 
