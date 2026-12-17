@@ -16,6 +16,9 @@ const APP_ZONE_DELEGATIONS: Record<string, string[]> = {
   'poster-editor': ['ns-1328.awsdns-38.org', 'ns-1600.awsdns-08.co.uk', 'ns-268.awsdns-33.com', 'ns-559.awsdns-05.net'],
 };
 
+/** Short Minecraft server addresses, each pointing at the server's record in the app's own zone. */
+const MINECRAFT_SHORT_NAMES = ['server'];
+
 /** ACM DNS validation for the home website's certificate; ACM renews it only while these resolve. */
 const HOME_WEBSITE_CERTIFICATE_VALIDATIONS: Record<string, string> = {
   _3c52d1b26d69d5f359b4fdcd9c4b583b: '_79e9e703b46a8e2be0246db9c46d07da.wzccmgtwzk.acm-validations.aws',
@@ -50,6 +53,14 @@ export class ChrisbridewellDevZoneConstruct extends Construct {
 
     for (const [label, target] of Object.entries(HOME_WEBSITE_CERTIFICATE_VALIDATIONS)) {
       new route53.CnameRecord(this, `CertificateValidation-${label}`, { zone: this.zone, recordName: label, domainName: target });
+    }
+
+    for (const name of MINECRAFT_SHORT_NAMES) {
+      new route53.CnameRecord(this, `Minecraft-${name}`, {
+        zone: this.zone,
+        recordName: name,
+        domainName: `${name}.minecraft.chrisbridewell.dev`,
+      });
     }
 
     for (const [subdomain, nameServers] of Object.entries(APP_ZONE_DELEGATIONS)) {

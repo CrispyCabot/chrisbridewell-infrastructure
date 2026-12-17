@@ -115,7 +115,9 @@ which are what the registrar points the domain at.
   record verifies the domain in Search Console. Each app subdomain is
   delegated by NS records to the hosted zone in that app's own stack. A new
   app's delegation is added to `APP_ZONE_DELEGATIONS` with the name servers
-  from its stack's output.
+  from its stack's output. A short Minecraft server address such as
+  `server.chrisbridewell.dev` is a CNAME to `server.minecraft.chrisbridewell.dev`;
+  add its name to `MINECRAFT_SHORT_NAMES`.
 - natiking.com points at GitHub Pages and wiffle.ninja at Firebase Hosting.
 
 ### Email forwarding
