@@ -15,6 +15,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build --workspace @chrisbridewell/auth
       - run: npm run build --workspace @chrisbridewell/agent-connect
+      - run: npm run build --workspace @chrisbridewell/analytics
       - run: npx cdk synth --quiet
         working-directory: infrastructure
         env:
