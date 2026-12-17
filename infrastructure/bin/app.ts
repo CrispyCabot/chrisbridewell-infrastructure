@@ -24,6 +24,7 @@ const main = new MainStack(app, 'CoreInfra', {
     'chrisbridewell-home-website',
     'collectible-catalog',
     'household-manager',
+    'minecraft-servers',
     'open-world-baseball-sim',
     'photo-swiper',
     'poster-walls-editor',
