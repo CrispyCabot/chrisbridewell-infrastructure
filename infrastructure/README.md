@@ -224,3 +224,31 @@ app UI (DeleteAccountPanel / DeleteAccountPage in @chrisbridewell/auth)
   concurrency, so deletions fail and the user is asked to try again later.
 - The deletion Lambda reserves 2 concurrent executions
   (`ACCOUNT_DELETION_RESERVED_CONCURRENCY`).
+
+### Wiping a user
+
+The **Wipe user** workflow (Actions tab, **Run workflow**) wipes one user from
+every app and every Cognito pool in the account, for resetting test accounts.
+It runs `scripts/wipe-user.sh`, which can also run from a terminal signed in
+to the account (`USER_WIPE_ALLOWED_EMAILS=<email> bash scripts/wipe-user.sh <email> --dry-run`).
+
+- Only emails listed in the `USER_WIPE_ALLOWED_EMAILS` repo variable (comma
+  separated) can be wiped; any other email stops the run before anything is
+  read or changed. The list lives in a repo variable so addresses stay out of
+  this public repo. Change it in Settings, Secrets and variables, Actions,
+  Variables.
+- `dry_run` is on by default: it lists every pool the email is in, each user's
+  sub, status and groups, the deletion Lambda for each pool and the apps
+  registered under `/core/account-deletion/purgers`, and deletes nothing.
+- For the shared pool it invokes the `account-deletion` Lambda, which runs
+  every registered app purge and then deletes the Cognito user. For any other
+  pool named `<prefix>-users` (an app's own dev pool, such as
+  `poster-walls-editor-dev-users`) it invokes `<prefix>-account-deletion`, that
+  app's dev stand-in, which purges its dev data and deletes the user. A new
+  app with its own pool keeps that naming so the wipe finds it. If the email
+  is in a pool with no matching Lambda, the run stops before deleting anything.
+- Deleting the Cognito user also removes its `pro` and `admin` group
+  memberships; add them back by hand on the new account if needed.
+- Paddle customers and subscriptions are not touched. Data in apps without
+  Cognito accounts (the family recipe sites, the wedding website) is not
+  covered.
