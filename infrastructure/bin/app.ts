@@ -3,7 +3,6 @@ import { App, Tags } from 'aws-cdk-lib';
 import { BootstrapStack } from '../lib/bootstrap-stack.js';
 import { DomainsStack } from '../lib/domains/domains-stack.js';
 import { MainStack } from '../lib/main-stack.js';
-import { SportsAdMuterStack } from '../lib/sports-ad-muter/sports-ad-muter-stack.js';
 
 const app = new App();
 
@@ -46,10 +45,6 @@ const bootstrap = new BootstrapStack(app, 'CoreInfraBootstrap', {
   githubOwnerId: '18431358',
   githubRepoId: '1336051234',
 });
-
-const sportsAdMuter = new SportsAdMuterStack(app, 'SportsAdMuter', { stackName: 'SportsAdMuter', env });
-Tags.of(sportsAdMuter).add('environment', 'prd');
-Tags.of(sportsAdMuter).add('project', 'sports-ad-muter');
 
 const emailForwardTo = process.env.EMAIL_FORWARD_TO;
 if (!emailForwardTo) throw new Error('EMAIL_FORWARD_TO is not set; it comes from the repository secret of the same name');

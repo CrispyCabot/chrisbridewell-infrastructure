@@ -44,7 +44,7 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Deploy infrastructure
-        run: npx cdk deploy CoreInfra SportsAdMuter Domains --require-approval never
+        run: npx cdk deploy CoreInfra Domains --require-approval never
         working-directory: infrastructure
         env:
           EMAIL_FORWARD_TO: ${{ secrets.EMAIL_FORWARD_TO }}
