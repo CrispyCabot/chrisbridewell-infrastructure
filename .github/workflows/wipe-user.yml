@@ -1,0 +1,50 @@
+name: Wipe user
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: Email of the user to wipe from every app and Cognito pool. Must be in the USER_WIPE_ALLOWED_EMAILS repo variable.
+        type: string
+        required: true
+      dry_run:
+        description: List what would be deleted and change nothing
+        type: boolean
+        default: true
+
+concurrency:
+  group: wipe-user
+  cancel-in-progress: false
+
+jobs:
+  wipe:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Wipe user
+        env:
+          EMAIL: ${{ inputs.email }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          USER_WIPE_ALLOWED_EMAILS: ${{ vars.USER_WIPE_ALLOWED_EMAILS }}
+          USER_WIPE_REQUESTED_BY: Wipe user workflow, run by ${{ github.actor }}
+        run: |
+          args=("$EMAIL")
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          status=0
+          bash scripts/wipe-user.sh "${args[@]}" > output.txt 2>&1 || status=$?
+          cat output.txt
+          {
+            echo "### Wipe user$([ "$DRY_RUN" = "true" ] && echo ' (dry run)')"
+            echo '```'
+            cat output.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
