@@ -8,6 +8,7 @@ const HOME_WEBSITE_DISTRIBUTION = 'dsxyvy95zwwvd.cloudfront.net';
 /** Name servers of each app's own hosted zone, which lives in that app's stack. */
 const APP_ZONE_DELEGATIONS: Record<string, string[]> = {
   'ai-playground': ['ns-1358.awsdns-41.org', 'ns-1801.awsdns-33.co.uk', 'ns-322.awsdns-40.com', 'ns-674.awsdns-20.net'],
+  chrismaddierecipes: ['ns-1089.awsdns-08.org', 'ns-1891.awsdns-44.co.uk', 'ns-127.awsdns-15.com', 'ns-720.awsdns-26.net'],
   'collectible-catalog': ['ns-1226.awsdns-25.org', 'ns-1817.awsdns-35.co.uk', 'ns-220.awsdns-27.com', 'ns-924.awsdns-51.net'],
   'household-manager': ['ns-1154.awsdns-16.org', 'ns-1931.awsdns-49.co.uk', 'ns-62.awsdns-07.com', 'ns-760.awsdns-31.net'],
   minecraft: ['ns-1200.awsdns-22.org', 'ns-2005.awsdns-58.co.uk', 'ns-232.awsdns-29.com', 'ns-618.awsdns-13.net'],
