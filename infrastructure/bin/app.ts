@@ -21,6 +21,7 @@ const main = new MainStack(app, 'CoreInfra', {
   appBudgetLimitUsd: 20,
   appProjects: [
     'ai-playground',
+    'bridewell-recipes',
     'chrisbridewell-home-website',
     'collectible-catalog',
     'household-manager',
