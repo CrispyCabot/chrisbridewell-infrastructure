@@ -1,0 +1,41 @@
+name: Add Pro user
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: Email of the shared-pool user to add to the pro group
+        type: string
+        required: true
+
+concurrency:
+  group: add-pro-user
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Add Pro user
+        env:
+          EMAIL: ${{ inputs.email }}
+        run: |
+          status=0
+          bash scripts/add-pro-user.sh "$EMAIL" > output.txt 2>&1 || status=$?
+          cat output.txt
+          {
+            echo "### Add Pro user"
+            echo '```'
+            cat output.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

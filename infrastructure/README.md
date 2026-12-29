@@ -69,10 +69,12 @@ npx cdk deploy CoreInfra Domains --require-approval never
   parameter `/core/auth/admin-group`. Its members are admins in every app that
   checks it: apps read the `cognito:groups` claim of the access token. Members
   are added only by hand in the AWS console (Cognito, the pool, Groups, admin,
-  Add user to group). No app or pipeline assigns members.
+  Add user to group). No app or pipeline assigns admin members.
 - It also has a `pro` group, published at `/core/auth/pro-group`. Its members
   get Pro in every app with paid tiers without paying; `admin` members do too.
-  Members are added the same way (Groups, pro, Add user to group).
+  Members are added with the **Add Pro user** workflow (see "Giving a user
+  Pro") or by hand in the console (Groups, pro, Add user to group). No app
+  assigns members.
 - The cost report splits the account's costs by the `project` tag, which
   every app stack applies to all its resources (this repo tags its own stacks
   `chrisbridewell-infrastructure`). Deploying activates `project`,
@@ -192,6 +194,19 @@ money before restoring. Notes:
 - Running `trip` again while tripped keeps the originally saved settings and
   adds any resources created since.
 
+## Giving a user Pro
+
+The **Add Pro user** workflow (Actions tab, **Run workflow**) takes an email,
+finds that user in the shared pool and adds them to the `pro` group. It runs
+`scripts/add-pro-user.sh <email>`, which can also run from a terminal signed
+in to the account.
+
+- It changes nothing unless exactly one shared-pool user has that email; with
+  none or several it lists what it found and fails.
+- A user already in `pro` is left as is.
+- Pro shows in the apps once the user's access token refreshes (normally
+  within an hour), or right away after signing out and back in.
+
 ## Account deletion
 
 One account in the shared Cognito pool signs in to every app, so deleting an
@@ -248,7 +263,8 @@ to the account (`USER_WIPE_ALLOWED_EMAILS=<email> bash scripts/wipe-user.sh <ema
   app with its own pool keeps that naming so the wipe finds it. If the email
   is in a pool with no matching Lambda, the run stops before deleting anything.
 - Deleting the Cognito user also removes its `pro` and `admin` group
-  memberships; add them back by hand on the new account if needed.
+  memberships; add `pro` back with the Add Pro user workflow, and `admin` by
+  hand, on the new account if needed.
 - Paddle customers and subscriptions are not touched. Data in apps without
   Cognito accounts (the family recipe sites, the wedding website) is not
   covered.
